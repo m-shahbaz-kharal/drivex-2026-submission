@@ -1,0 +1,192 @@
+experiment_name: "bevfusion"
+seed: 42
+
+data:
+  dataset_root: "/home/mu290328/datasets/tumtraf_v2x"
+  devkit_root: "/home/mu290328/github-repos/tum-traffic-dataset-dev-kit"
+  calib_dir: "/home/mu290328/github-repos/tum-traffic-dataset-dev-kit/calib"
+  point_cloud_source: "s110_lidar_ouster_south_and_vehicle_lidar_robosense_registered"
+  point_cloud_range: [-64.0, -64.0, -10.0, 64.0, 64.0, 2.0]
+  voxel_size: [0.1, 0.1, 0.2]
+  max_points_per_voxel: 20
+  max_num_voxels:
+    train: 90000
+    val: 90000
+    test: 90000
+  classes:
+    - CAR
+    - PEDESTRIAN
+    - TRAILER
+    - TRUCK
+    - VAN
+    - BUS
+    - BICYCLE
+    - MOTORCYCLE
+    - EMERGENCY_VEHICLE
+  num_classes: 9
+  min_points_filter: 1
+  gt_database_path: "data_cache/gt_database.pkl"
+  num_workers: 8
+
+  camera:
+    cameras:
+      - name: "s110_camera_basler_south1_8mm"
+        image_dir: "images/s110_camera_basler_south1_8mm"
+        image_idx: 0
+      - name: "s110_camera_basler_south2_8mm"
+        image_dir: "images/s110_camera_basler_south2_8mm"
+        image_idx: 1
+      - name: "s110_camera_basler_north_8mm"
+        image_dir: "images/s110_camera_basler_north_8mm"
+        image_idx: 2
+      # east camera projection_matrix is empty in calib — skipped
+    image_size: [800, 512]
+    z_levels: [-8.0, -6.0, -4.0, -2.0, -0.5, 1.0]
+    bev_h: 160
+    bev_w: 160
+
+augmentation:
+  gt_paste:
+    enabled: true
+    max_num_objects_per_class:
+      CAR: 15
+      PEDESTRIAN: 12
+      TRAILER: 6
+      TRUCK: 6
+      VAN: 8
+      BUS: 4
+      BICYCLE: 10
+      MOTORCYCLE: 10
+      EMERGENCY_VEHICLE: 5
+    min_points: 1
+  random_flip_x: 0.5
+  random_flip_y: 0.5
+  random_rotation: [-0.7854, 0.7854]
+  random_scale: [0.95, 1.05]
+  random_translation: [-1.0, 1.0]
+  point_dropout: 0.05
+  intensity_noise: 0.1
+  camera_color_jitter: [0.4, 0.4, 0.4, 0.1]
+  camera_grayscale_prob: 0.05
+  camera_blur_prob: 0.1
+
+model:
+  name: "BEVFusionDetector"
+
+  vfe:
+    name: "AttentionPillarVFE"
+    in_channels: 9
+    hidden_channels: [64, 128, 256]
+    out_channels: 256
+    use_attention: true
+    attention_heads: 4
+
+  backbone:
+    name: "LargeKernelBEVBackbone"
+    in_channels: 256
+    layer_nums: [4, 6, 6]
+    layer_strides: [2, 2, 2]
+    num_filters: [256, 512, 1024]
+    use_large_kernel: true
+    large_kernel_size: 5
+    use_se: true
+
+  neck:
+    name: "FPNNeck"
+    in_channels: [256, 512, 1024]
+    out_channels: 512
+    upsample_strides: [0.5, 1, 2]
+    num_upsample_filters: [256, 256, 256]
+
+  camera:
+    backbone: "efficientnet_b4"
+    pretrained: true
+    fpn_out_channels: 256
+    camera_bev_channels: 256
+
+  fusion:
+    in_channels_lidar: 512
+    in_channels_camera: 256
+    out_channels: 512
+
+  head:
+    name: "CenterPointHead"
+    in_channels: 512
+    tasks:
+      - name: "vehicle"
+        classes: ["CAR", "VAN", "TRUCK", "BUS", "EMERGENCY_VEHICLE"]
+      - name: "pedestrian"
+        classes: ["PEDESTRIAN"]
+      - name: "cyclist"
+        classes: ["BICYCLE", "MOTORCYCLE"]
+      - name: "trailer"
+        classes: ["TRAILER"]
+    gaussian_overlap: 0.1
+    min_radius: 2
+    common_heads:
+      center: [2, 2]
+      center_z: [1, 2]
+      dim: [3, 2]
+      rot: [2, 2]
+      iou: [1, 2]
+    share_conv_channel: 256
+    post_center_limit_range: [-70, -70, -12, 70, 70, 4]
+    max_pool_nms: true
+
+training:
+  optimizer: "adamw"
+  lr: 5.0e-4
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  scheduler: "onecycle"
+  warmup_epochs: 0
+  max_epochs: 120
+  batch_size: 4
+  accumulate_grad_batches: 2
+  gradient_clip_val: 10.0
+  heatmap_weight: 1.0
+  regression_weight: 2.0
+  giou_weight: 1.0
+  iou_weight: 1.0
+  precision: "bf16-mixed"
+  save_top_k: 5
+  monitor: "val/mAP"
+  monitor_mode: "max"
+  log_every_n_steps: 10
+  val_check_interval: 1.0
+  use_cbgs: true
+
+inference:
+  score_threshold: 0.1
+  nms_type: "circle"
+  nms_circle_thresholds:
+    CAR: 2.0
+    VAN: 2.0
+    TRUCK: 4.0
+    BUS: 4.0
+    EMERGENCY_VEHICLE: 2.0
+    PEDESTRIAN: 0.5
+    BICYCLE: 1.0
+    MOTORCYCLE: 1.0
+    TRAILER: 4.0
+  max_predictions: 500
+  tta:
+    enabled: false
+    flip_x: true
+    flip_y: true
+  ensemble_checkpoints: []
+
+# Per-class score thresholds tuned on val. EMERGENCY_VEHICLE excluded (no GT in test).
+submission:
+  split: "codabench_test"
+  excluded_classes:
+    - EMERGENCY_VEHICLE
+  per_class_thresholds:
+    BICYCLE:    0.55
+    BUS:        0.40
+    CAR:        0.60
+    MOTORCYCLE: 0.55
+    PEDESTRIAN: 0.55
+    TRAILER:    0.45
+    TRUCK:      0.60
+    VAN:        0.60

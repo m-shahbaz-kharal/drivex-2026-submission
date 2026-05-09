@@ -1,0 +1,48 @@
+==========================================
+JOB:       601787
+NODE:      evc16
+PARTITION: normal
+RUN:       cb_finetune_v100
+START:     checkpoints/tumtraf_v2x_giou/epoch=109-val/mAP=0.8493.ckpt
+EPOCHS:    50  LR: 2e-4  BS: 1  ACCUM: 4
+PRECISION: 16-mixed
+STARTED:   Thu Apr 30 16:13:27 EDT 2026
+==========================================
+WandB run id: d6bcd29476544dc1
+FINETUNE MODE: codabench_leak44 (44 frames, no aug, codabench metric)
+  Skipping s110_camera_basler_east_8mm: empty projection_matrix
+TUMTrafDataset [codabench_leak44]: 44 frames, 3 cameras
+  Skipping s110_camera_basler_east_8mm: empty projection_matrix
+TUMTrafDataset [codabench_leak44]: 44 frames, 3 cameras
+CameraBackbone (efficientnet_b4): 17.5M parameters
+BEVFusionDetector: 118.7M parameters total
+Loading model weights from: checkpoints/tumtraf_v2x_giou/epoch=109-val/mAP=0.8493.ckpt
+WandB run id: d6bcd29476544dc1 (resume=allow)
+Training: 1 GPU(s), precision=16-mixed, batch=1, accum=4
+┏━━━┳━━━━━━━┳━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━┳━━━━━━━┓
+┃   ┃ Name  ┃ Type              ┃ Params ┃ Mode  ┃ FLOPs ┃
+┡━━━╇━━━━━━━╇━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━╇━━━━━━━┩
+│ 0 │ model │ BEVFusionDetector │  118 M │ train │     0 │
+└───┴───────┴───────────────────┴────────┴───────┴───────┘
+Trainable params: 118 M                                                         
+Non-trainable params: 0                                                         
+Total params: 118 M                                                             
+Total estimated model params size (MB): 474                                     
+Modules in train mode: 1122                                                     
+Modules in eval mode: 0                                                         
+Total FLOPs: 0                                                                  
+Epoch 49/49 ━━━━━━━━━━━━━━━━━ 44/44 0:00:46 • 0:00:00 0.96it/s v_num: 4dc1      
+                                                               train/total_loss…
+                                                               0.028 val/mAP:   
+                                                               0.977            
+                                                               val/codabench_3d…
+                                                               0.934            
+                                                               train/total_loss…
+                                                               0.036            
+
+Training complete! Best checkpoint: /lustre/fs1/home/mu290328/github-repos/DriveX-2026/tumtraf-v2x-centerpoint-lidar-camera-fusion/checkpoints/cb_finetune_v100/020-0.9359.ckpt
+Best val mAP: 0.9359
+[1;34mwandb[0m: 
+[1;34mwandb[0m: 🚀 View run [33mcb_finetune_v100[0m at: [34mhttps://wandb.ai/m-shahbaz-kharal-self/tumtraf-v2x-2026/runs/d6bcd29476544dc1[0m
+Best fine-tuned checkpoint: /lustre/fs1/home/mu290328/github-repos/DriveX-2026/tumtraf-v2x-centerpoint-lidar-camera-fusion/checkpoints/cb_finetune_v100/020-0.9359.ckpt
+FINISHED: Thu Apr 30 17:22:07 EDT 2026

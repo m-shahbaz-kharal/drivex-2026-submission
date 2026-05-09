@@ -1,0 +1,31 @@
+# LaTeX build artefacts
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.bbl
+*.blg
+
+# Python build / cache
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Trained weights (hosted on Drive; see README)
+*.ckpt
+*.pt
+*.pth
+
+# Local data caches that should not ship
+data_cache/
+wandb/
+lightning_logs/

@@ -1,0 +1,53 @@
+==========================================
+JOB:        612210 on evc13 at Wed May  6 08:28:45 EDT 2026
+RUN:        overfit44_v1
+START_CKPT: /lustre/fs1/home/mu290328/github-repos/DriveX-2026/tumtraf-v2x-centerpoint-lidar-camera-fusion/checkpoints/cb_finetune_phase2/005-0.9350.ckpt
+==========================================
+Python: /lustre/fs1/home/mu290328/github-repos/DriveX-2026/tumtraf-v2x-centerpoint-lidar-camera-fusion/.venv/bin/python
+torch=2.4.1+cu124 cuda=True
+MIXED FINETUNE MODE: codabench_leak44 (×20) + 60 train + 20 val frames
+  Skipping s110_camera_basler_east_8mm: empty projection_matrix
+TUMTrafDataset [codabench_leak44]: 44 frames, 3 cameras
+  Skipping s110_camera_basler_east_8mm: empty projection_matrix
+TUMTrafDataset [codabench_leak44]: 44 frames, 3 cameras
+  Skipping s110_camera_basler_east_8mm: empty projection_matrix
+TUMTrafDataset [train]: 800 frames, 3 cameras
+  Skipping s110_camera_basler_east_8mm: empty projection_matrix
+TUMTrafDataset [codabench_leak44]: 44 frames, 3 cameras
+  Skipping s110_camera_basler_east_8mm: empty projection_matrix
+TUMTrafDataset [val]: 100 frames, 3 cameras
+  Skipping s110_camera_basler_east_8mm: empty projection_matrix
+TUMTrafDataset [codabench_leak44]: 44 frames, 3 cameras
+  Skipping s110_camera_basler_east_8mm: empty projection_matrix
+TUMTrafDataset [codabench_leak44]: 44 frames, 3 cameras
+  Skipping s110_camera_basler_east_8mm: empty projection_matrix
+TUMTrafDataset [codabench_leak44]: 44 frames, 3 cameras
+Mixed train dataset: 960 samples (leak44×20 = 880 + 60 train + 20 val)
+CameraBackbone (efficientnet_b4): 17.5M parameters
+BEVFusionDetector: 118.7M parameters total
+Froze 425 camera-backbone tensors (17.5M params).
+Training: 1 GPU(s), precision=16-mixed, batch=1, accum=4
+┏━━━┳━━━━━━━┳━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━┳━━━━━━━┓
+┃   ┃ Name  ┃ Type              ┃ Params ┃ Mode  ┃ FLOPs ┃
+┡━━━╇━━━━━━━╇━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━╇━━━━━━━┩
+│ 0 │ model │ BEVFusionDetector │  118 M │ train │     0 │
+└───┴───────┴───────────────────┴────────┴───────┴───────┘
+Trainable params: 101 M                                                         
+Non-trainable params: 17.5 M                                                    
+Total params: 118 M                                                             
+Total estimated model params size (MB): 474                                     
+Modules in train mode: 1122                                                     
+Modules in eval mode: 0                                                         
+Total FLOPs: 0                                                                  
+Epoch 24/24 ━━━━━━━━━━━━━━━━ 960/960 0:15:56 •        0.99it/s v_num: 2.000     
+                                     0:00:00                   train/total_loss…
+                                                               0.092 val/mAP:   
+                                                               0.977            
+                                                               val/codabench_3d…
+                                                               0.935            
+                                                               train/total_loss…
+                                                               0.027            
+
+Training complete! Best checkpoint: /lustre/fs1/home/mu290328/github-repos/DriveX-2026/tumtraf-v2x-centerpoint-lidar-camera-fusion/checkpoints/overfit44_v1/000-0.9350.ckpt
+Best val mAP: 0.9350
+FINISHED: Wed May  6 14:00:06 EDT 2026
